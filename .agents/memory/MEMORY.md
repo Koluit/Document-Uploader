@@ -1,0 +1,1 @@
+- [Workday OAuth client types](workday-oauth-client-credentials.md) — don't mix tenant API Client for Integrations endpoints with Developer Site API Client grant flows.

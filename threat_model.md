@@ -27,7 +27,7 @@ Document Uploader is a single-company internal web app that uploads employee doc
 ## Threat Categories
 
 ### Spoofing
-Clerk must authenticate every API request before data is returned or actions occur. Every route except `GET /api/me` also requires a session that passed a second factor, so a stolen password alone cannot use an account's role. First-admin bootstrap must rely only on verified email addresses and must remain race-safe; role changes must re-check the actor under a database lock.
+Clerk must authenticate every API request before data is returned or actions occur. The server requires a second factor when the admin-controlled setting is on (off by default). Where it is off, a password-only compromised staff account can use its assigned role. First-admin bootstrap must rely only on verified email addresses and must remain race-safe; role changes must re-check the actor under a database lock.
 
 ### Tampering
 Connection settings and categories are admin-only and validated with Zod. Workday secrets must be bound to the tenant/auth identity so a tampered database row cannot redirect them. State-changing requests must carry the custom CSRF header and a same-site Origin; CORS is not enabled. Upload metadata must not be interpreted as XML or SQL.

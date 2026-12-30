@@ -17,7 +17,7 @@ const steps = [
     color: "bg-blue-500",
     description: "Everyone signs in; an admin sets up the shared Workday connection once.",
     details: [
-      "Two-step verification is required. Add it under **Security** in your account settings, then sign out and sign in again",
+      "If an admin turns on two-step verification (**Admin → People**), add it under **Security** in your account settings, then sign out and sign in again",
       "Sign in with your work account. New accounts show **Access pending** until an admin grants access",
       "Admins give each person the **Uploader** or **Admin** role under **Admin → People**. The last admin cannot be removed",
       "An admin opens **Admin → Connection** and enters the **Tenant URL** (e.g., https://wd5-impl-services1.workday.com) and **Tenant Name**",

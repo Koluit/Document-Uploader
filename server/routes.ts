@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type RequestHandler, type Response } from "express";
 import { z } from "zod";
-import { categorySchema, connectionInputSchema, MAX_UPLOAD_BYTES, MAX_UPLOAD_FILES, USER_ROLES, type CurrentUser, type UploadResponse, type UserRole } from "@shared/schema";
+import { categorySchema, connectionInputSchema, settingsSchema, MAX_UPLOAD_BYTES, MAX_UPLOAD_FILES, USER_ROLES, type CurrentUser, type UploadResponse, type UserRole } from "@shared/schema";
 import { finishAudit, listAudit, recordAudit } from "./audit";
 import { getCategories, replaceCategories } from "./categories";
 import { ConnectionStore } from "./connection";
@@ -8,6 +8,7 @@ import { ENCRYPTION_KEY_ENV, SecretStorageError } from "./crypto";
 import type { Database } from "./db";
 import { HttpError } from "./errors";
 import { concurrencyLimit, csrfProtection, limiter } from "./security";
+import { isMfaRequired, setMfaRequired } from "./settings";
 import { listUsers, resolveUser, setUserRole, type LookupIdentity } from "./users";
 import { buildEndpoint, fetchWorkdayCategories, testConnection, uploadDocuments, uploadFileSchema, type FetchLike } from "./workday";
 
@@ -83,22 +84,28 @@ export function registerRoutes(app: Express, deps: AppDependencies) {
     }
     const { userId, secondFactorVerified } = session;
     res.locals.secondFactorVerified = secondFactorVerified;
-    // A password-only session must not be able to claim the first admin role either.
-    const initialAdminEmail = secondFactorVerified ? deps.getEnv("INITIAL_ADMIN_EMAIL") : undefined;
+    res.locals.mfaRequired = await isMfaRequired(db);
+    res.locals.mfaSatisfied = secondFactorVerified || !res.locals.mfaRequired;
+    // Where two-step is required, a password-only session must not claim the first admin role either.
+    const initialAdminEmail = res.locals.mfaSatisfied ? deps.getEnv("INITIAL_ADMIN_EMAIL") : undefined;
     res.locals.user = await resolveUser(db, userId, deps.lookupIdentity, initialAdminEmail);
     next();
   });
   api.use(csrfProtection);
 
-  // The one route a user without access or without a second factor can call.
+  // The one route a user without access or without a required second factor can call.
   api.get("/me", (_req, res) => {
     const { id, email, role } = me(res);
-    res.json({ id, email, role, secondFactorVerified: res.locals.secondFactorVerified === true });
+    res.json({
+      id, email, role,
+      secondFactorVerified: res.locals.secondFactorVerified === true,
+      mfaRequired: res.locals.mfaRequired !== false,
+    });
   });
 
-  // Deny by default: every route below needs a second factor and a role.
+  // Deny by default: every route below needs a role, and a second factor where required.
   const allow = (...roles: UserRole[]): RequestHandler => (_req, res, next) => {
-    if (res.locals.secondFactorVerified !== true) {
+    if (res.locals.mfaSatisfied !== true) {
       res.status(403).json({ message: "Two-step verification is required. Set it up, then sign out and sign in again." });
       return;
     }
@@ -223,6 +230,19 @@ export function registerRoutes(app: Express, deps: AppDependencies) {
     const { role } = parse(roleSchema, req.body);
     await setUserRole(db, me(res), String(req.params.id), role);
     res.json({ users: await listUsers(db) });
+  });
+
+  api.get("/settings", adminOnly, (_req, res) => {
+    res.json({ requireMfa: res.locals.mfaRequired });
+  });
+
+  api.put("/settings", adminOnly, limiter(20), smallBody, async (req, res) => {
+    const { requireMfa } = parse(settingsSchema, req.body);
+    if (requireMfa && res.locals.secondFactorVerified !== true) {
+      throw new HttpError(409, "Sign in with two-step verification before requiring it, so you are not locked out.");
+    }
+    await setMfaRequired(db, me(res), requireMfa);
+    res.json({ requireMfa });
   });
 
   api.get("/audit", adminOnly, async (req, res) => {

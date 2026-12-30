@@ -42,7 +42,7 @@ Built by [Koluit](https://koluit.com). Licensed under [Apache 2.0](LICENSE).
   an API Client for Integrations.
 - **Built for sensitive files.** Uploaders never see the Workday credentials,
   which are encrypted at rest with AES-256-GCM. The app does not store documents.
-  Two-step verification is required.
+  Admins can require two-step verification.
 - **Roles and history.** Admin and Uploader roles, plus a record of uploads,
   connection changes and access changes.
 
@@ -82,10 +82,11 @@ Use a dedicated integration user with the least access that works.
 You need Node.js 20.19 or newer, PostgreSQL, and a [Clerk](https://clerk.com)
 application for sign-in.
 
-> **Clerk and two-step verification.** The app refuses sessions without a second
-> factor, so multi-factor authentication must be turned on in Clerk. For
-> production apps Clerk includes it in its paid plan, not the free one. Check
-> [Clerk's pricing](https://clerk.com/pricing).
+> **Clerk and two-step verification.** Two-step verification is off by default
+> (see [Turn on two-step verification](#turn-on-two-step-verification)). To use
+> it, multi-factor authentication must be turned on in Clerk. For production apps
+> on your own Clerk account, Clerk includes it in its paid plan, not the free
+> one. Check [Clerk's pricing](https://clerk.com/pricing).
 
 ### On your own machine or server
 
@@ -125,7 +126,7 @@ The project was built on Replit, which can manage Clerk for you.
 
 1. Import the repository, run `npm install` in the Shell and add a PostgreSQL database.
 2. Set up Replit-managed Clerk sign-in in the Auth pane. It provides the three
-   Clerk keys. Require multi-factor authentication for both Development and Production.
+   Clerk keys.
 3. Add `WORKDAY_ENCRYPTION_KEY` and `INITIAL_ADMIN_EMAIL` as Secrets, not in
    `.replit`, so copies of your project don't inherit them. Use a different
    encryption key for production.
@@ -145,14 +146,27 @@ The project was built on Replit, which can manage Clerk for you.
 
 ### First steps in the app
 
-1. Sign up with the `INITIAL_ADMIN_EMAIL` address and turn on two-step
-   verification under **Security** in your account settings.
-2. Sign out and in again. You are now the admin.
+1. Sign up with the `INITIAL_ADMIN_EMAIL` address and verify it. You are now the
+   admin.
+2. For a published app, [turn on two-step verification](#turn-on-two-step-verification).
 3. In **Admin > Connection**, enter your tenant URL, tenant name and credentials,
    save, then **test the connection**.
 4. In **Admin > Categories**, sync from Workday. The categories that ship with
    the app are examples, and their IDs probably don't exist in your tenant.
 5. In **Admin > People**, give colleagues the Uploader role after they sign up.
+
+### Turn on two-step verification
+
+It is off by default, so a password or social sign-in alone is enough until an
+admin turns it on. Turn it on before entering Workday details in a published app,
+which handles employee documents.
+
+1. In the Clerk dashboard for that environment, enable **Authenticator
+   application** and **Backup codes**. On Replit, publish first, then switch the
+   dashboard to Production.
+2. In the app, add two-step verification under **Account settings > Security**,
+   then sign out and in.
+3. Turn on **Require two-step verification** in **Admin > People**.
 
 ## Good to know
 

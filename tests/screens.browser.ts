@@ -132,6 +132,9 @@ before(async () => {
     await root.query(statement.replaceAll('"public".', ""));
   }
 
+  // The access tests run with the two-step requirement turned on.
+  await root.query("insert into app_settings (id, require_mfa) values (1, true)");
+
   // Build as for publishing, so the production Content-Security-Policy applies too.
   process.env.NODE_ENV = "production";
   buildDir = await mkdtemp(path.join(tmpdir(), "screens-"));
@@ -311,6 +314,20 @@ describe("signed-in screens", () => {
     await choose(admin, own, "Uploader");
     await visible(admin.getByText("The last admin cannot be removed"));
     await visible(own.getByText("Admin"));
+  });
+
+  it("lets an admin turn off the two-step requirement", async () => {
+    await seedUser("admin", "admin");
+    const page = await open("admin", "/admin");
+    await id(page, "admin-tab-users").click();
+    const toggle = id(page, "switch-require-mfa");
+    await page.locator('[data-testid="switch-require-mfa"][data-state=checked]').waitFor();
+    page.once("dialog", (dialog) => dialog.accept());
+    await toggle.click();
+    await page.locator('[data-testid="switch-require-mfa"][data-state=unchecked]').waitFor();
+    await page.screenshot({ path: "/tmp/security-card.png", fullPage: true });
+    await toggle.click();
+    await page.locator('[data-testid="switch-require-mfa"][data-state=checked]').waitFor();
   });
 
   it("lets an uploader upload but not reach Admin", async () => {

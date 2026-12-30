@@ -57,7 +57,7 @@ export function AccessGate({ adminOnly, children }: { adminOnly?: boolean; child
     );
   }
 
-  if (!user.secondFactorVerified) return <SecondFactorRequired email={user.email} />;
+  if (user.mfaRequired && !user.secondFactorVerified) return <SecondFactorRequired email={user.email} />;
 
   if (!user.role) {
     return (

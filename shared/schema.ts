@@ -56,7 +56,12 @@ export interface CurrentUser {
 /** `GET /api/me` */
 export interface SessionUser extends CurrentUser {
   secondFactorVerified: boolean;
+  mfaRequired: boolean;
 }
+
+/** `GET|PUT /api/settings` */
+export const settingsSchema = z.object({ requireMfa: z.boolean() });
+export type AppSettings = z.infer<typeof settingsSchema>;
 
 export interface ManagedUser extends CurrentUser {
   createdAt: string;
@@ -189,6 +194,12 @@ export const documentCategories = pgTable("document_categories", {
   description: text("description").notNull(),
   inactive: boolean("inactive").notNull(),
   usage: text("usage").notNull(),
+});
+
+/** Admin-controlled settings (always id = 1). No row means two-step is not required. */
+export const appSettings = pgTable("app_settings", {
+  id: integer("id").primaryKey(),
+  requireMfa: boolean("require_mfa").notNull(),
 });
 
 export const auditEvents = pgTable("audit_events", {

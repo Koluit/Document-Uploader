@@ -22,6 +22,7 @@ const LABELS: Record<string, string> = {
   "categories.updated": "Categories updated",
   "categories.reset": "Categories reset",
   "categories.checked": "Categories read from Workday",
+  "settings.mfa_changed": "Two-step requirement changed",
 };
 
 function summary({ action, details }: AuditEntry): string {
@@ -36,6 +37,7 @@ function summary({ action, details }: AuditEntry): string {
     const changed = [...(details.changed ?? []), ...(details.secretReplaced ? ["secret"] : []), ...(details.refreshTokenReplaced ? ["refresh token"] : [])];
     return `${details.tenantName}${changed.length ? ` (changed: ${changed.join(", ")})` : ""}`;
   }
+  if (action === "settings.mfa_changed") return details.requireMfa ? "Now required" : "No longer required";
   if (action === "connection.tested") return details.message || details.endpoint;
   if (action === "connection.key_rotated") return `${details.from} → ${details.to}`;
   if (action === "categories.updated" || action === "categories.checked") return `${details.count} categories`;

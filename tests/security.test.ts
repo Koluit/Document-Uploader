@@ -86,6 +86,9 @@ before(async () => {
     await root.query(statement.replaceAll('"public".', ""));
   }
 
+  // The access tests run with the two-step requirement turned on.
+  await root.query("insert into app_settings (id, require_mfa) values (1, true)");
+
   console.log = (...args) => { output.push(args.join(" ")); };
   console.error = (...args) => { output.push(args.join(" ")); };
 
@@ -124,9 +127,9 @@ const ROUTES: [string, string][] = [
   ["GET", "/me"], ["GET", "/connection/status"], ["GET", "/connection"], ["PUT", "/connection"],
   ["DELETE", "/connection/secret"], ["POST", "/test-connection"], ["GET", "/categories"],
   ["PUT", "/categories"], ["POST", "/upload"], ["GET", "/users"], ["PUT", "/users/admin/role"],
-  ["GET", "/audit"], ["POST", "/check-categories"], ["GET", "/nope"],
+  ["GET", "/audit"], ["GET", "/settings"], ["PUT", "/settings"], ["POST", "/check-categories"], ["GET", "/nope"],
 ];
-const ADMIN_ONLY = ROUTES.filter(([, path]) => /^\/(connection($|\/secret)|test-connection|check-categories|users|audit)/.test(path))
+const ADMIN_ONLY = ROUTES.filter(([, path]) => /^\/(connection($|\/secret)|test-connection|check-categories|users|audit|settings)/.test(path))
   .concat([["PUT", "/categories"]]);
 
 describe("access control", () => {
@@ -189,6 +192,25 @@ describe("access control", () => {
       }
     }
     assert.equal(calls.length, 0);
+  });
+
+  it("does not require two-step until an admin turns it on", async () => {
+    await root.query(`delete from ${SCHEMA}.app_settings`);
+    const passwordOnly = { "x-test-fva": "[0,-1]" };
+    assert.equal((await api("admin", "GET", "/me", undefined, passwordOnly)).body.mfaRequired, false);
+    assert.equal((await api("admin", "GET", "/users", undefined, passwordOnly)).status, 200);
+    await root.query(`insert into ${SCHEMA}.app_settings (id, require_mfa) values (1, true)`);
+  });
+
+  it("lets an admin turn the two-step requirement off and on", async () => {
+    const passwordOnly = { "x-test-fva": "[0,-1]" };
+    assert.equal((await api("admin", "GET", "/me")).body.mfaRequired, true);
+    assert.equal((await api("admin", "PUT", "/settings", { requireMfa: false })).status, 200);
+    assert.equal((await api("admin", "GET", "/users", undefined, passwordOnly)).status, 200);
+    assert.equal((await api("stranger", "GET", "/users", undefined, passwordOnly)).status, 403);
+    assert.equal((await api("admin", "PUT", "/settings", { requireMfa: true }, passwordOnly)).status, 409);
+    assert.equal((await api("admin", "PUT", "/settings", { requireMfa: true })).status, 200);
+    assert.equal((await api("admin", "GET", "/users", undefined, passwordOnly)).status, 403);
   });
 
   it("requires the CSRF header and a same-site origin", async () => {

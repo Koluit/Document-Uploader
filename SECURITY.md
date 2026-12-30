@@ -35,7 +35,8 @@ Security fixes are made on the `main` branch. Please run the latest version.
   nothing else it doesn't need.
 - Keep `WORKDAY_ENCRYPTION_KEY` in a secrets manager, and use a different one
   for each environment.
-- Require multi-factor authentication in Clerk, and restrict who can sign up.
+- Turn on multi-factor authentication in Clerk and **Require two-step verification** in
+  Admin > People (it is off by default), and restrict who can sign up.
 - Run behind one reverse proxy that overwrites the `X-Forwarded-*` headers.
 - Give most people the Uploader role, and review **Admin > History** regularly.
 - Rotate the Workday password or client secret and refresh token on a schedule.

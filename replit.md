@@ -12,7 +12,7 @@ Document Uploader is a tool for bulk uploading documents into worker profiles in
 
 ## Security Model
 - Every `/api` route requires sign-in. New accounts have no role and can only call `GET /api/me`
-- Every route except `GET /api/me`, and first-admin setup, also requires a session that passed a second factor (Clerk's `fva` claim). MFA must be enabled, and should be set to required, in the Clerk dashboard for both Development and Production
+- Every route except `GET /api/me`, and first-admin setup, also requires a session that passed a second factor (Clerk's `fva` claim) when the admin setting "Require two-step verification" is on (Admin > People). Default: off everywhere. MFA must be enabled in the Clerk dashboard wherever it is required
 - Roles: `admin` (everything) and `uploader` (upload, read categories and whether a connection exists). The last admin cannot be removed
 - First admin: the account whose **verified** email equals `INITIAL_ADMIN_EMAIL`, only while no admin exists. Set it as a secret, never in `.replit`, so copies don't inherit it. Setup steps for a new copy are in `README.md`
 - The password, or client secret and refresh token, are write-only, encrypted with AES-256-GCM and bound to tenant URL, tenant name, auth method, username and client ID; changing any of these requires re-entering it
@@ -66,7 +66,7 @@ Document Uploader is a tool for bulk uploading documents into worker profiles in
 ## API Endpoints
 - Any signed-in user: `GET /api/me`
 - Admin or Uploader: `GET /api/connection/status`, `GET /api/categories`, `POST /api/upload` (files only; the stored connection is used)
-- Admin: `GET|PUT /api/connection`, `DELETE /api/connection/secret`, `POST /api/test-connection`, `PUT /api/categories`, `POST /api/check-categories` (read-only Get_References behind "Sync from Workday"), `GET /api/users`, `PUT /api/users/:id/role`, `GET /api/audit`
+- Admin: `GET|PUT /api/connection`, `DELETE /api/connection/secret`, `POST /api/test-connection`, `PUT /api/categories`, `POST /api/check-categories` (read-only Get_References behind "Sync from Workday"), `GET /api/users`, `PUT /api/users/:id/role`, `GET|PUT /api/settings`, `GET /api/audit`
 
 ## Page Flow
 1. `/` — Signed out: landing page. Signed in: Upload, Review, Results (or "Access pending")

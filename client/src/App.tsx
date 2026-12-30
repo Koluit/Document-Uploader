@@ -49,6 +49,11 @@ const clerkAppearance = {
     fontFamily: "Open Sans, sans-serif",
     borderRadius: "0.5rem",
   },
+};
+
+// Sizing for the sign-in and sign-up cards only. Set globally, it also squeezes and
+// clips Clerk's wider account settings window.
+const authCardAppearance = {
   elements: {
     rootBox: "w-full flex justify-center",
     cardBox: "bg-white rounded-2xl w-[440px] max-w-full overflow-hidden border border-neutral-200",
@@ -64,7 +69,7 @@ function AuthScreen({ children }: { children: React.ReactNode }) {
 function SignInPage() {
   return (
     <AuthScreen>
-      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+      <SignIn appearance={authCardAppearance} routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
     </AuthScreen>
   );
 }
@@ -72,7 +77,7 @@ function SignInPage() {
 function SignUpPage() {
   return (
     <AuthScreen>
-      <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
+      <SignUp appearance={authCardAppearance} routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
     </AuthScreen>
   );
 }

@@ -26,6 +26,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { UserMenu } from "@/components/user-menu";
 import { ConnectionTab } from "@/components/admin/connection-tab";
 import { UsersTab } from "@/components/admin/users-tab";
+import { SecurityCard } from "@/components/admin/security-card";
 import { HistoryTab } from "@/components/admin/history-tab";
 
 export default function Admin() {
@@ -647,6 +648,7 @@ export default function Admin() {
 
           <TabsContent value="users">
             <UsersTab />
+            <SecurityCard />
           </TabsContent>
 
           <TabsContent value="log">

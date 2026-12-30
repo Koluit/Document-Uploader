@@ -243,7 +243,11 @@ export async function uploadDocuments(
       const response = await send(fetchImpl, endpoint, { method: "POST", headers, body: buildUploadXml(file, connection) }, deadline);
       const text = await response.text();
       if (response.ok) {
-        results.push({ filename: file.filename, success: true, message: "Document uploaded successfully" });
+        // A sign-in or maintenance page can also answer 200, so look for Workday's SOAP reply.
+        const accepted = /<(?:[\w.-]+:)?Envelope\b/i.test(text) && !/<(?:[\w.-]+:)?Fault\b/i.test(text);
+        results.push(accepted
+          ? { filename: file.filename, success: true, message: "Document uploaded successfully" }
+          : { filename: file.filename, success: false, message: "Workday did not confirm this upload. Check Workday before uploading it again." });
         continue;
       }
       const reason = describeRejection(response, text, [connection.secret, connection.refreshToken, token, file.base64Data]);

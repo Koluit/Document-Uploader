@@ -345,7 +345,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-lg font-semibold tracking-tight" data-testid="text-app-title">
-                  Employee Document Uploader
+                  Document Uploader
                 </h1>
                 <p className="text-xs text-muted-foreground hidden sm:block">
                   Bulk upload documents to worker profiles

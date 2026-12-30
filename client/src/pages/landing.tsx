@@ -9,7 +9,7 @@ export default function Landing() {
         <div className="w-14 h-14 mx-auto rounded-2xl bg-primary flex items-center justify-center">
           <Upload className="w-7 h-7 text-primary-foreground" />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">Employee Document Uploader</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Document Uploader</h1>
         <p className="text-muted-foreground">
           Bulk upload documents to worker profiles in Workday. Sign in with your work account to continue.
         </p>

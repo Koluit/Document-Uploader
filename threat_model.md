@@ -1,7 +1,7 @@
 # Threat Model
 
 ## Project Overview
-Employee Document Uploader is a single-company internal web app that uploads employee documents into Workday worker profiles through the Staffing `Put_Worker_Document` SOAP API. It uses a React/Vite browser client, an Express 5 API, PostgreSQL via Drizzle, Replit-managed Clerk for sign-in, and one shared Workday connection (ISU password or OAuth refresh token). It is deployed on Replit Autoscale. There are no payments or multi-tenant customer accounts.
+Document Uploader is a single-company internal web app that uploads employee documents into Workday worker profiles through the Staffing `Put_Worker_Document` SOAP API. It uses a React/Vite browser client, an Express 5 API, PostgreSQL via Drizzle, Replit-managed Clerk for sign-in, and one shared Workday connection (ISU password or OAuth refresh token). It is deployed on Replit Autoscale. There are no payments or multi-tenant customer accounts.
 
 ## Assets
 - **Employee documents and identifiers** — files, worker IDs, document categories, comments, and audit history. Files may contain payslips, tax forms, identification, and other sensitive identity data. They must not be disclosed to unauthorized users or logged.
@@ -27,7 +27,7 @@ Employee Document Uploader is a single-company internal web app that uploads emp
 ## Threat Categories
 
 ### Spoofing
-Clerk must authenticate every API request before data is returned or actions occur. The app accepts any Clerk session without requiring MFA, so a password-only compromised staff account can use its assigned role. First-admin bootstrap must rely only on verified email addresses and must remain race-safe; role changes must re-check the actor under a database lock.
+Clerk must authenticate every API request before data is returned or actions occur. Every route except `GET /api/me` also requires a session that passed a second factor, so a stolen password alone cannot use an account's role. First-admin bootstrap must rely only on verified email addresses and must remain race-safe; role changes must re-check the actor under a database lock.
 
 ### Tampering
 Connection settings and categories are admin-only and validated with Zod. Workday secrets must be bound to the tenant/auth identity so a tampered database row cannot redirect them. State-changing requests must carry the custom CSRF header and a same-site Origin; CORS is not enabled. Upload metadata must not be interpreted as XML or SQL.

@@ -169,7 +169,7 @@ before(async () => {
 
   // Keep the API's request log out of the test report.
   console.log = () => {};
-  browser = await chromium.launch({ executablePath: process.env.REPLIT_PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? process.env.REPLIT_PLAYWRIGHT_CHROMIUM_EXECUTABLE });
 });
 
 afterEach(async () => {

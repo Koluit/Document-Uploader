@@ -1,7 +1,7 @@
-# Employee Document Uploader
+# Document Uploader
 
 ## Overview
-Employee Document Uploader is a tool for bulk uploading documents into worker profiles in Workday using the Put_Worker_Document SOAP API from the Staffing web service.
+Document Uploader is a tool for bulk uploading documents into worker profiles in Workday using the Put_Worker_Document SOAP API from the Staffing web service.
 
 ## Architecture
 - **Frontend**: React + TypeScript with Vite, using shadcn/ui components and Tailwind CSS

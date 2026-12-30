@@ -297,6 +297,15 @@ describe("uploads", () => {
     assert.equal(calls.length, 1);
   });
 
+  it("does not report success unless Workday sends a SOAP reply without a fault", async () => {
+    for (const body of ["<html>Scheduled maintenance</html>", "", "<env:Envelope><env:Fault>no</env:Fault></env:Envelope>"]) {
+      workday = () => new Response(body, { status: 200 });
+      const { results, totalSuccess } = (await api("uploader", "POST", "/upload", { files: [file] })).body;
+      assert.equal(totalSuccess, 0);
+      assert.match(results[0].message, /did not confirm/);
+    }
+  });
+
   it("uses the stored secret for OAuth and connection tests", async () => {
     const oauth = { ...connection, authType: "oauth", clientId: "cid" };
     assert.equal((await api("admin", "PUT", "/connection", { ...oauth, secret: PASSWORD })).status, 400);

@@ -1,4 +1,5 @@
-import "./clerkTimeout"; // must stay first
+import "./env"; // must stay first
+import "./clerkTimeout"; // must stay before Clerk
 import { clerkClient, clerkMiddleware, getAuth } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import { createServer } from "http";
@@ -59,7 +60,8 @@ import { serveStatic } from "./static";
 
   // The only port that is not firewalled; serves both the API and the client.
   const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen({ port, host: "0.0.0.0", reusePort: true }, () => {
+  // Only Linux supports sharing the port; macOS and Windows refuse to start with it.
+  httpServer.listen({ port, host: "0.0.0.0", reusePort: process.platform === "linux" }, () => {
     log(`serving on port ${port}`);
   });
 })();
